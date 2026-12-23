@@ -8,7 +8,19 @@ export default {
   experimental: {
     cpus: 2,
   },
-
+  async headers() {
+  return [
+    {
+      source: "/:path*",
+      headers: [
+        {
+          key: "Cross-Origin-Opener-Policy",
+          value: "same-origin-allow-popups",
+        },
+      ],
+    },
+  ];
+},
   async rewrites() {
     if (!backend) {
       if (process.env.NEXT_PUBLIC_API_BASE === "/api/v1") {
