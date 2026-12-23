@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSpendly } from "@/providers/Spendly";
 export default function Header() {
-  const { data, sample, logout } = useSpendly(),
+  const { data } = useSpendly(),
     path = usePathname();
   return (
     <header>
@@ -17,7 +17,7 @@ export default function Header() {
           <>
             <nav>
               {[
-                ["dashboard", "Overview"],
+                ["dashboard", "Dashboard"],
                 ["expenses", "Expenses"],
                 ["loans", "Friend loans"],
               ].map(([url, name], i) => {
@@ -39,23 +39,3 @@ export default function Header() {
                 className="circle"
                 style={{
                   backgroundImage: data.profile.photo_url
-                    ? 'url("' + data.profile.photo_url + '")'
-                    : undefined,
-                }}
-              >
-                {!data.profile.photo_url && data.profile.name[0]}
-              </span>
-              <span className="desktop">{data.profile.name.split(" ")[0]}</span>
-            </Link>
-          </>
-        )}
-      </div>
-      {sample && (
-        <div className="notice">
-          Sample dashboard · Saved on this browser{" "}
-          <button onClick={logout}>Exit demo</button>
-        </div>
-      )}
-    </header>
-  );
-}
