@@ -1,4 +1,5 @@
 "use client";
+import SpendlyLoader from "@/components/SpendlyLoader";
 import {
   createContext,
   useContext,
@@ -39,3 +40,57 @@ export default function Spendly({ children }: { children: ReactNode }) {
     }
     restore();
     return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!ready) return;
+    if (!data && path !== "/") router.replace("/");
+    if (data && path === "/") router.replace("/dashboard");
+  }, [data, path, ready, router]);
+  async function login(token: string) {
+    message("");
+    if (!token) throw new Error("Missing Google credential");
+    await request("/auth/google", "POST", { credential: token });
+    set(await load());
+  }
+  function clear() {
+    set(null);
+  }
+  async function logout() {
+    try {
+      await request("/auth/logout", "POST");
+      clear();
+      message("");
+    } catch (e) {
+      if (String(e) === "Error: Sign in again.") clear();
+      else message("Logout failed. Try again.");
+    }
+  }
+  async function save(c: Change) {
+    if (!data) return;
+    try {
+      await write(c);
+    } catch (e) {
+      if (String(e) === "Error: Sign in again.") clear();
+      throw e;
+    }
+    try {
+      set(await load());
+      message("");
+    } catch {
+      message("Saved. Reload to refresh your records.");
+    }
+  }
+  if (!ready || (!data && path !== "/") || (data && path === "/"))
+    return <SpendlyLoader dashboard={!!data} />;
+  return (
+    <State.Provider value={{ data: data!, login, logout, save }}>
+      <div className={data ? "" : "signedOut"}>
+        <Header />
+        {error && <p className="red empty">{error}</p>}
+        <main>{children}</main>
+      </div>
+    </State.Provider>
+  );
+}
