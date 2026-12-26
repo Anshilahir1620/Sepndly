@@ -5,6 +5,7 @@ import { Pencil, Trash2, Wallet, Users, ChartPie } from "lucide-react";
 import { useSpendly } from "@/providers/Spendly";
 import { categories, day, money, paise, quote } from "@/lib/finance";
 import Modal from "@/components/Modal";
+import Savings from "./Savings";
 import type { Expense } from "@/types";
 import Analytics, { groups } from "./Analytics";
 export default function Expenses({ overview = false }: { overview?: boolean }) {
@@ -35,6 +36,9 @@ export default function Expenses({ overview = false }: { overview?: boolean }) {
           ＋ Add expense
         </button>
       </div>
+      {overview && (
+        <Savings key={data.profile.email} email={data.profile.email} />
+      )}
       <div className="row filters">
         <label>
           From
